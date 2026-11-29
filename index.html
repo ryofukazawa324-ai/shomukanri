@@ -22,7 +22,7 @@
  <div class="sub" id="connectionStatus" style="margin-top:5px">コードを入力してOKを押してください。</div>
 </section>
 <div id="appContent">
-<div class="monthbar"><button type="button" onclick="moveMonth(-1)" aria-label="前の月">‹</button><div id="monthLabel" class="monthLabel">1月</div><button type="button" onclick="moveMonth(1)" aria-label="次の月">›</button></div>
+<div class="monthbar"><button type="button" onclick="window.moveMonth(-1)" aria-label="前の月">‹</button><div id="monthLabel" class="monthLabel">1月</div><button type="button" onclick="window.moveMonth(1)" aria-label="次の月">›</button></div>
 <section class="card">
  <div class="label">今月の予算</div>
  <div class="budgetLine"><input id="budgetInput" inputmode="numeric" type="number" min="0" placeholder="予算を入力" onchange="setBudget(this.value)"><span>円</span></div>
@@ -33,10 +33,10 @@
 <section class="card">
  <h2 class="sectionTitle">発注する品目の登録</h2>
  <p class="sub">毎月発注する品目を先に登録します。必須・変動それぞれのタブに品目が保存されます。</p>
- <div class="tabBar"><button class="tabBtn active" id="catalogEssentialTab" type="button" onclick="switchCatalogTab('必須経費')">必須</button><button class="tabBtn" id="catalogVariableTab" type="button" onclick="switchCatalogTab('変動費')">変動</button></div>
- <div class="catalogManage"><input id="catalogNameInput" maxlength="80" placeholder="登録する品目名"><button class="addBtn" style="width:auto;margin:0;padding:11px 14px" type="button" onclick="addCatalogItem()">登録</button></div>
+ <div class="tabBar"><button class="tabBtn active" id="catalogEssentialTab" type="button" onclick="window.switchCatalogTab('必須経費')">必須</button><button class="tabBtn" id="catalogVariableTab" type="button" onclick="window.switchCatalogTab('変動費')">変動</button></div>
+ <div class="catalogManage"><input id="catalogNameInput" maxlength="80" placeholder="登録する品目名"><button class="addBtn" style="width:auto;margin:0;padding:11px 14px" type="button" onclick="window.addCatalogItem()">登録</button></div>
  <div class="catalogList" id="catalogList"></div>
- <button class="catalogEditBtn" id="catalogEditBtn" type="button" onclick="toggleCatalogEdit()">編集</button>
+ <button class="catalogEditBtn" id="catalogEditBtn" type="button" onclick="window.toggleCatalogEdit()">編集</button>
  <div class="sub" style="margin-top:8px">品目を押すと、下の発注入力欄に品目名が自動入力されます。</div>
 </section>
 <section class="card">
@@ -49,7 +49,7 @@
   <h3 class="entryTitle" id="entryTypeTitle">必須経費</h3>
   <div class="field"><label for="orderNameInput">発注名・内容</label><input id="orderNameInput" maxlength="80" placeholder="上の登録品目から選択、または直接入力"></div>
   <div class="field"><label for="orderAmountInput">金額（円）</label><input id="orderAmountInput" type="number" inputmode="numeric" min="1" step="1" placeholder="例：3500"></div>
-  <button class="addBtn" type="button" onclick="addRecord()">＋ 発注を記録</button>
+  <button class="addBtn" type="button" onclick="window.addRecord()">＋ 発注を記録</button>
  </div>
 </section>
 <section class="card">
@@ -59,11 +59,11 @@
 <section class="card">
  <h2 class="sectionTitle">GPT相談用の分析</h2>
  <p class="sub">登録した発注内容を年・月・用途別に集計し、GPTに相談できる形式にまとめます。</p>
- <button class="addBtn" type="button" onclick="createAnalysis()">GPT相談用に分析データを作成</button>
+ <button class="addBtn" type="button" onclick="window.createAnalysis()">GPT相談用に分析データを作成</button>
  <div id="analysisResult" hidden style="margin-top:12px">
   <div class="sub" id="analysisStatus"></div>
   <textarea id="analysisText" rows="12" readonly style="width:100%;margin-top:8px;padding:12px;border:1px solid #d7dde4;border-radius:12px;font:13px/1.6 -apple-system,BlinkMacSystemFont,sans-serif;color:#172033;resize:vertical"></textarea>
-  <button class="addBtn" type="button" onclick="copyAnalysis()">分析データをコピー</button>
+  <button class="addBtn" type="button" onclick="window.copyAnalysis()">分析データをコピー</button>
  </div>
 </section>
 <div class="foot" id="storageFoot">Supabaseに保存されます</div>
@@ -116,7 +116,7 @@ function toggleCatalogEdit(){const list=document.getElementById('catalogList'),b
 function renderCatalog(){const items=[...catalogData()[activeCatalogType]].sort((a,b)=>b.priority-a.priority||a.name.localeCompare(b.name,'ja')),container=document.getElementById('catalogList');container.innerHTML='';if(items.length){items.forEach(item=>{const row=document.createElement('div');row.className='catalogManage';const select=document.createElement('button');select.type='button';select.className='catalogItem';select.textContent=item.name;select.addEventListener('click',()=>selectCatalogItem(item.name));const stars=document.createElement('div');stars.className='catalogStars';stars.setAttribute('role','group');stars.setAttribute('aria-label','重要度 '+item.priority+' / 3');for(let n=1;n<=3;n++){const star=document.createElement('button');star.type='button';star.className='catalogStar'+(n<=item.priority?' active':'');star.textContent='★';star.setAttribute('aria-label','重要度を変更');star.addEventListener('click',()=>changeCatalogPriority(item.name));stars.appendChild(star)}const del=document.createElement('button');del.type='button';del.className='catalogDelete';del.textContent='削除';del.addEventListener('click',()=>removeCatalogItem(item.name));row.append(select,stars,del);container.appendChild(row)})}else{const empty=document.createElement('div');empty.className='empty';empty.style.gridColumn='1/-1';empty.textContent='品目はまだ登録されていません';container.appendChild(empty)}container.classList.remove('editing');document.getElementById('catalogEditBtn').textContent='編集'}
 function addRecord(){const type=activeCatalogType,nameEl=document.getElementById('orderNameInput'),amountEl=document.getElementById('orderAmountInput'),name=nameEl.value.trim(),amount=Math.round(Number(amountEl.value));if(!name){alert('発注名・内容を入力してください。');nameEl.focus();return}if(!Number.isFinite(amount)||amount<=0){alert('1円以上の金額を入力してください。');amountEl.focus();return}const d=monthData();d.records.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,amount,type,date:localDate(),createdAt:Date.now()});save();nameEl.value='';amountEl.value='';render();amountEl.focus()}
 function removeRecord(id){const d=monthData(),r=d.records.find(x=>x.id===id);if(!r)return;if(!confirm('「'+r.name+'」の記録を削除しますか？'))return;d.records=d.records.filter(x=>x.id!==id);save();render()}
-function render(){monthLabel.textContent=Number(current.slice(5,7))+"月";const d=monthData();budgetInput.value=d.budget||'';const variable=d.records.filter(r=>r.type==='変動費').reduce((s,r)=>s+r.amount,0),essential=d.records.filter(r=>r.type==='必須経費').reduce((s,r)=>s+r.amount,0),total=variable+essential,remain=d.budget-total;document.getElementById('total').textContent=yen(total);variableTotal.textContent=yen(variable);essentialTotal.textContent=yen(essential);monthOrderTotal.textContent=yen(total);budgetBar.style.width=(d.budget?Math.min(100,total/d.budget*100):0)+'%';budgetBar.classList.toggle('over',d.budget>0&&total>d.budget);remaining.textContent=d.budget?(remain>=0?'予算残額：'+yen(remain):'予算超過：'+yen(-remain)):'予算を入力すると残額を表示します';remaining.className='sub '+(d.budget&&remain<0?'danger':d.budget?'good':'');const sorted=[...d.records].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));recordCount.textContent='（'+sorted.length+'件）';records.innerHTML=sorted.length?sorted.map(r=>'<div class="record"><div class="recordInfo"><div class="recordName"><span class="pill">'+escapeHtml(r.type)+'</span>'+escapeHtml(r.name)+'</div><div class="recordMeta">'+escapeHtml(r.date||'日付なし')+'</div></div><div class="recordAmount">'+yen(r.amount)+'</div><button class="delete" type="button" onclick="removeRecord(\\''+escapeHtml(r.id)+'\\')">削除</button></div>').join(''):'<div class="empty">この月の記録はまだありません</div>';renderCatalog()}
+function render(){monthLabel.textContent=Number(current.slice(5,7))+"月";const d=monthData();budgetInput.value=d.budget||'';const variable=d.records.filter(r=>r.type==='変動費').reduce((s,r)=>s+r.amount,0),essential=d.records.filter(r=>r.type==='必須経費').reduce((s,r)=>s+r.amount,0),total=variable+essential,remain=d.budget-total;document.getElementById('total').textContent=yen(total);variableTotal.textContent=yen(variable);essentialTotal.textContent=yen(essential);monthOrderTotal.textContent=yen(total);budgetBar.style.width=(d.budget?Math.min(100,total/d.budget*100):0)+'%';budgetBar.classList.toggle('over',d.budget>0&&total>d.budget);remaining.textContent=d.budget?(remain>=0?'予算残額：'+yen(remain):'予算超過：'+yen(-remain)):'予算を入力すると残額を表示します';remaining.className='sub '+(d.budget&&remain<0?'danger':d.budget?'good':'');const sorted=[...d.records].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));recordCount.textContent='（'+sorted.length+'件）';records.innerHTML=sorted.length?sorted.map(r=>'<div class="record"><div class="recordInfo"><div class="recordName"><span class="pill">'+escapeHtml(r.type)+'</span>'+escapeHtml(r.name)+'</div><div class="recordMeta">'+escapeHtml(r.date||'日付なし')+'</div></div><div class="recordAmount">'+yen(r.amount)+'</div><button class="delete" type="button" onclick="window.removeRecord(\\''+escapeHtml(r.id)+'\\')">削除</button></div>').join(''):'<div class="empty">この月の記録はまだありません</div>';renderCatalog()}
 function createAnalysis(){
  const months=Object.keys(all).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort();
  const rows=[],byName=new Map();let grand=0,varTotal=0,essTotal=0,count=0;
