@@ -70,6 +70,20 @@
 </div>
 </main>
 <script>
+(function(){
+ function show(message){
+  var el=document.getElementById('connectionStatus');
+  if(el)el.textContent='JavaScript初期化エラー：'+message;
+ }
+ window.addEventListener('error',function(e){
+  show((e.message||'Script error')+(e.filename?' / '+e.filename.split('/').pop():'')+(e.lineno?':'+e.lineno:''));
+ });
+ window.addEventListener('unhandledrejection',function(e){
+  var r=e.reason;show('非同期処理エラー：'+(r&&r.message?r.message:String(r)));
+ });
+})();
+</script>
+<script>
 const APP_VERSION='2026-11-29-01';
 const STORAGE='shomukanri-months-v1';
 const monthLabel=document.getElementById('monthLabel');
