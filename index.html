@@ -165,7 +165,7 @@ document.getElementById('workspaceCode').addEventListener('keydown',e=>{if(e.key
  const button=document.getElementById('connectWorkspaceButton');
  const status=document.getElementById('connectionStatus');
  if(!button||!status)return;
- window.addEventListener('error',function(e){status.textContent='画面の初期化エラー：'+(e.message||'JavaScript error')});
+ // Detailed error reporting is handled by the diagnostic script above.
  button.addEventListener('click',function(){
   button.disabled=true;button.textContent='確認中';
   status.textContent='ボタン操作を検知しました。接続機能を確認しています…';
