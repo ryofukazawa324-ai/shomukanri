@@ -128,7 +128,7 @@ async function copyAnalysis(){const el=document.getElementById('analysisText'),s
 function changeMonth(v){if(!/^\d{4}-\d{2}$/.test(v))return;current=v;save();render()}
 function moveMonth(delta){let [y,m]=current.split('-').map(Number);m+=delta;if(m<1){m=12;y--}if(m>12){m=1;y++}changeMonth(y+'-'+String(m).padStart(2,'0'))}
 document.getElementById('workspaceCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,3)});
-const connectButton=document.getElementById('connectWorkspaceButton');connectButton.addEventListener('click',()=>connectWorkspace());document.getElementById('workspaceCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();connectWorkspace()}});window.connectWorkspace=connectWorkspace;const rememberedCode=localStorage.getItem('shomukanri-active-code');if(rememberedCode&&/^\d{3}$/.test(rememberedCode)){document.getElementById('workspaceCode').value=rememberedCode;connectWorkspace(rememberedCode)}
+document.getElementById('workspaceCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();connectWorkspace()}});window.connectWorkspace=connectWorkspace;const rememberedCode=localStorage.getItem('shomukanri-active-code');if(rememberedCode&&/^\d{3}$/.test(rememberedCode)){document.getElementById('workspaceCode').value=rememberedCode;connectWorkspace(rememberedCode)}
 </script>
 <script>
 (function(){
