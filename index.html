@@ -72,6 +72,16 @@
 <script>
 const APP_VERSION='2026-11-29-01';
 const STORAGE='shomukanri-months-v1';
+const monthLabel=document.getElementById('monthLabel');
+const budgetInput=document.getElementById('budgetInput');
+const total=document.getElementById('total');
+const budgetBar=document.getElementById('budgetBar');
+const remaining=document.getElementById('remaining');
+const essentialTotal=document.getElementById('essentialTotal');
+const variableTotal=document.getElementById('variableTotal');
+const monthOrderTotal=document.getElementById('monthOrderTotal');
+const recordCount=document.getElementById('recordCount');
+const records=document.getElementById('records');
 const SUPABASE_URL='https://gwmwynjkhxaywknhakcw.supabase.co';
 const SUPABASE_KEY='sb_publishable_lGmCtn4giQA0585yjQb5yw_a9ptkN6Q';
 let activeCode=null,syncTimer=null,isLoadingCloud=false;
