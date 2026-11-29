@@ -98,9 +98,9 @@ function createAnalysis(){
  const itemLines=[...byName.values()].sort((a,b)=>b.total-a.total).map(x=>'- '+x.type+' / '+x.name+'：'+yen(x.total)+'（'+x.count+'件）｜月別 '+Object.entries(x.months).sort((a,b)=>a[0].localeCompare(b[0])).map(([m,v])=>m+' '+yen(v)).join(', '));
  const monthlyLines=rows.map(x=>'- '+x.month+'：合計 '+yen(x.total)+'（変動費 '+yen(x.types['変動費']||0)+'／必須経費 '+yen(x.types['必須経費']||0)+'）');
  const output=['【庶務発注管理：GPT相談用データ】','集計対象：保存されている全年度・全月','登録件数：'+count+'件','総支出：'+yen(grand),'変動費合計：'+yen(varTotal),'必須経費合計：'+yen(essTotal),'','【月別集計】',...(monthlyLines.length?monthlyLines:['記録なし']),'','【用途・発注名別集計（支出額順）】',...(itemLines.length?itemLines:['記録なし']),'','このデータをもとに、何にどれくらい使っているか、継続費用・見直せそうな支出・支出の偏りを整理してください。データにない用途や理由は推測せず、不明点は質問してください。'].join('\n');
- analysisText.value=output;analysisResult.hidden=false;analysisStatus.textContent='全'+months.length+'か月分・'+count+'件を集計しました。データはこの端末内で処理しています。';
+ document.getElementById('analysisText').value=output;document.getElementById('analysisResult').hidden=false;document.getElementById('analysisStatus').textContent='全'+months.length+'か月分・'+count+'件を集計しました。データはこの端末内で処理しています。';
 }
-async function copyAnalysis(){const value=analysisText.value;if(!value)return;try{await navigator.clipboard.writeText(value);analysisStatus.textContent='コピーしました。GPTの相談欄に貼り付けてください。'}catch(e){analysisText.focus();analysisText.select();analysisStatus.textContent='テキストを選択しました。コピーしてGPTに貼り付けてください。'}}
+async function copyAnalysis(){const el=document.getElementById('analysisText'),status=document.getElementById('analysisStatus'),value=el.value;if(!value)return;try{await navigator.clipboard.writeText(value);status.textContent='コピーしました。GPTの相談欄に貼り付けてください。'}catch(e){el.focus();el.select();status.textContent='テキストを選択しました。コピーしてGPTに貼り付けてください。'}}
 function changeMonth(v){if(!/^\d{4}-\d{2}$/.test(v))return;current=v;save();render()}
 function moveMonth(delta){let [y,m]=current.split('-').map(Number);m+=delta;if(m<1){m=12;y--}if(m>12){m=1;y++}changeMonth(y+'-'+String(m).padStart(2,'0'))}
 render();
