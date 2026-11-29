@@ -130,4 +130,24 @@ function moveMonth(delta){let [y,m]=current.split('-').map(Number);m+=delta;if(m
 document.getElementById('workspaceCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,3)});
 const connectButton=document.getElementById('connectWorkspaceButton');connectButton.addEventListener('click',()=>connectWorkspace());document.getElementById('workspaceCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();connectWorkspace()}});window.connectWorkspace=connectWorkspace;const rememberedCode=localStorage.getItem('shomukanri-active-code');if(rememberedCode&&/^\d{3}$/.test(rememberedCode)){document.getElementById('workspaceCode').value=rememberedCode;connectWorkspace(rememberedCode)}
 </script>
+<script>
+(function(){
+ const button=document.getElementById('connectWorkspaceButton');
+ const status=document.getElementById('connectionStatus');
+ if(!button||!status)return;
+ window.addEventListener('error',function(e){status.textContent='画面の初期化エラー：'+(e.message||'JavaScript error')});
+ button.addEventListener('click',function(){
+  button.disabled=true;button.textContent='確認中';
+  status.textContent='ボタン操作を検知しました。接続機能を確認しています…';
+  setTimeout(function(){
+   if(typeof window.connectWorkspace==='function'){
+    try{window.connectWorkspace()}catch(e){status.textContent='接続処理エラー：'+e.message;button.disabled=false;button.textContent='OK'}
+   }else{
+    status.textContent='画面の初期化に失敗しています。ページのJavaScriptを確認する必要があります。';
+    button.disabled=false;button.textContent='OK';
+   }
+  },0);
+ });
+})();
+</script>
 </body></html>
