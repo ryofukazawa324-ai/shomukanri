@@ -84,6 +84,7 @@
 })();
 </script>
 <script>
+
 const APP_VERSION='2026-11-29-01';
 const STORAGE='shomukanri-months-v1';
 const monthLabel=document.getElementById('monthLabel');
@@ -175,25 +176,13 @@ function moveMonth(delta){let [y,m]=current.split('-').map(Number);m+=delta;if(m
 const memoInput=document.getElementById('orderMemoInput');memoInput.value=typeof all._memo==='string'?all._memo:'';function resizeMemo(){memoInput.style.height='auto';memoInput.style.height=memoInput.scrollHeight+'px'}memoInput.addEventListener('input',()=>{all._memo=memoInput.value;resizeMemo();save()});resizeMemo();
 document.getElementById('workspaceCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,3)});
 document.getElementById('workspaceCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();connectWorkspace()}});window.connectWorkspace=connectWorkspace;window.moveMonth=moveMonth;window.switchCatalogTab=switchCatalogTab;window.addCatalogItem=addCatalogItem;window.toggleCatalogEdit=toggleCatalogEdit;window.addRecord=addRecord;window.createAnalysis=createAnalysis;window.copyAnalysis=copyAnalysis;window.removeRecord=removeRecord;const rememberedCode=localStorage.getItem('shomukanri-active-code');if(rememberedCode&&/^\d{3}$/.test(rememberedCode)){document.getElementById('workspaceCode').value=rememberedCode;connectWorkspace(rememberedCode)}
+
+document.getElementById('connectWorkspaceButton').addEventListener('click',function(){
+ const button=this;
+ button.disabled=true;button.textContent='確認中';
+ setConnectionStatus('接続を開始しました。保存データを確認しています…');
+ Promise.resolve().then(()=>connectWorkspace()).finally(()=>{button.disabled=false;button.textContent='OK'});
+});
 </script>
-<script>
-(function(){
- const button=document.getElementById('connectWorkspaceButton');
- const status=document.getElementById('connectionStatus');
- if(!button||!status)return;
- // Detailed error reporting is handled by the diagnostic script above.
- button.addEventListener('click',function(){
-  button.disabled=true;button.textContent='確認中';
-  status.textContent='ボタン操作を検知しました。接続機能を確認しています…';
-  setTimeout(function(){
-   if(typeof window.connectWorkspace==='function'){
-    try{window.connectWorkspace()}catch(e){status.textContent='接続処理エラー：'+e.message;button.disabled=false;button.textContent='OK'}
-   }else{
-    status.textContent='画面の初期化に失敗しています。ページのJavaScriptを確認する必要があります。';
-    button.disabled=false;button.textContent='OK';
-   }
-  },0);
- });
-})();
-</script>
+
 </body></html>
